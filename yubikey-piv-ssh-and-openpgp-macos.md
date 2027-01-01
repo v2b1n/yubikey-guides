@@ -146,7 +146,7 @@ Then replace the factory PIV Management Key with a random Management Key:
 ykman piv access change-management-key --algorithm AES192 --generate
 ```
 
-**Record the generated Management Key immediately in secure storage.** This recipe deliberately does not use `--protect`: with `--protect`, the Management Key is stored on the YubiKey protected by the PIN. That is a different recovery/administration trade-off; choose it consciously, rather than implicitly.
+**Record the generated Management Key immediately in secure storage.** This recipe deliberately does not use `--protect`: keeping the Management Key separate from the user's PIN preserves the distinction between PIV administration and normal key use. This is especially useful in corporate environments, where IT support provisions the device and retains the Management Key in an approved secrets vault, while the developer changes the temporary PIN to their own PIN before use. The same separation can also be useful for personal devices.
 
 Important distinction:
 
