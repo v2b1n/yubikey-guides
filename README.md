@@ -1,35 +1,63 @@
-# YubiKey & Yubico Security Key — Hardware-backed SSH and OpenPGP
+# YubiKey Guides
 
-Practical, security-conscious setup guides for hardware-backed SSH access and Git signing on macOS and Debian.
+A collection of practical guides for configuring and using YubiKeys and Yubico Security Keys in personal and corporate environments.
 
-## Which key and guide?
+These guides draw on hands-on experience with day-to-day security tasks, from provisioning a key for a colleague to protecting a personal password database. They complement Yubico’s official documentation with configuration examples, checks, and recovery procedures.
 
-| Hardware / goal | Guide |
+## Guides
+
+### SSH and Git Signing
+
+| Guide | Platform |
 | --- | --- |
-| **Security Key by Yubico**, macOS — FIDO2 `ed25519-sk`, SSH and Git SSH signing | [Security Key / macOS](yubico-security-key-ssh-macos.md) |
-| **YubiKey 5**, macOS — PIV-based SSH and optional OpenPGP signing/decryption | [YubiKey 5 / macOS](yubikey-piv-ssh-and-openpgp-macos.md) |
-| **YubiKey 5**, macOS — OpenPGP key setup and transfer from a local keyring | [OpenPGP setup / macOS](yubikey-openpgp-setup-macos.md) |
-| **YubiKey 5**, Debian — PIV SSH plus OpenPGP interaction and PC/SC recovery | [YubiKey 5 / Debian](yubikey-piv-ssh-and-gpg-setup-debian.md) |
-| **YubiKey 5**, macOS — short PIV provisioning and checks | [Quick reference](yubikey-piv-ssh-macos-quick-reference.md) |
-| **YubiKey 5**, macOS — interactive PIV key provisioning | [Provisioning script](provision-yubikey-piv.sh) |
-| Existing RSA SSH key or OpenPGP keys — move them onto a YubiKey | [Migration guides](migration/) |
+| [Security Key by Yubico — SSH and Git signing with FIDO2](yubico-security-key-ssh-macos.md) | macOS |
+| [YubiKey 5 — SSH with PIV and optional OpenPGP signing](yubikey-piv-ssh-and-openpgp-macos.md) | macOS |
+| [YubiKey 5 — SSH with PIV and GnuPG integration](yubikey-piv-ssh-and-gpg-setup-debian.md) | Debian |
 
-## Security Key or YubiKey 5?
+### OpenPGP
 
-**Security Key by Yubico** is a straightforward choice for modern SSH and Git using FIDO2. SSH uses a FIDO-specific `sk-ssh-ed25519@openssh.com` public key, and the local resident-credential handle should be protected with a passphrase. The linked macOS guide explains 12-hour `ssh-agent` caching and the optional `verify-required` trade-off.
+| Guide | Platform |
+| --- | --- |
+| [Create an OpenPGP key, back it up, and transfer it to a YubiKey](yubikey-openpgp-setup-macos.md) | macOS |
 
-**YubiKey 5** adds **PIV** and **OpenPGP** applications. PIV permits ordinary, non-FIDO SSH key formats such as RSA or, with compatible device/provider versions, Ed25519; it can **generate a new non-exportable private key** or **import a compatible existing private key**. Importing allows continuity of an existing SSH identity or provisioning multiple tokens with the same key, but the original secret key and its backup become additional sensitive assets. OpenPGP has separate signing/encryption keys, allowing **SSH/PIV for access** and **OpenPGP for Git/email signing**. The [macOS OpenPGP setup guide](yubikey-openpgp-setup-macos.md) covers local key creation, backup, transfer to the token, PINs, touch policy, and functional checks.
+### Password Management
 
-These are alternative architectures, not interchangeable commands. In particular, hardware PIV Ed25519 capability does **not** automatically guarantee OpenSSH/PKCS#11 interoperability on a particular macOS build: perform the compatibility and end-to-end signing tests in the guides before relying on it.
+| Guide | Platform |
+| --- | --- |
+| [Use a YubiKey as a second factor for KeePassXC](yubikey-keepassxc.md) | Debian (tested), macOS (expected to work, untested) |
 
-## Migration references
+### Key Migration
 
-- [OpenPGP migration on macOS (English)](migration/yubikey-openpgp-key-migration-howto-macOS-EN.md)
-- [OpenPGP migration on Debian (English)](migration/yubikey-openpgp-key-migration-howto-debian-EN.md) · [Русский](migration/yubikey-openpgp-key-migration-howto-debian-RU.md)
-- [PIV SSH key migration on Debian (English)](migration/yubikey-piv-ssh-key-migration-howto-debian-EN.md) · [Русский](migration/yubikey-piv-ssh-key-migration-howto-debian-RU.md)
+| Existing key | Platform | Guide |
+| --- | --- | --- |
+| OpenPGP | macOS | [EN](migration/yubikey-openpgp-key-migration-howto-macOS-EN.md) |
+| OpenPGP | Debian | [EN](migration/yubikey-openpgp-key-migration-howto-debian-EN.md) · [RU](migration/yubikey-openpgp-key-migration-howto-debian-RU.md) |
+| RSA SSH via PIV | Debian | [EN](migration/yubikey-piv-ssh-key-migration-howto-debian-EN.md) · [RU](migration/yubikey-piv-ssh-key-migration-howto-debian-RU.md) |
 
-**Do not reset a YubiKey or import a private key without an appropriate backup.** Keep PIV recovery secrets and any provisioning records out of public repositories. The included provisioning script writes sensitive recovery material to a local, permission-restricted **plaintext** file; move it to secure encrypted storage and remove the plaintext copy. A `.gitignore` entry helps prevent accidental inclusion of these records, but is not a substitute for protecting them.
+### Provisioning and Administration
+
+| Resource | Platform |
+| --- | --- |
+| [YubiKey 5 PIV provisioning quick reference](yubikey-piv-ssh-macos-quick-reference.md) | macOS |
+| [Interactive PIV provisioning script for a new YubiKey 5](provision-yubikey-piv.sh) | macOS |
+
+## Choosing the Right Hardware
+
+**Security Key by Yubico** supports FIDO2 for SSH access and Git signing with OpenSSH’s `ed25519-sk` key type.
+
+**YubiKey 5** also supports PIV, OpenPGP, and OTP. Choose it if you want to import an existing RSA SSH key, use OpenPGP for signing and decryption, or unlock KeePassXC with a password and a touch of the key. The KeePassXC guide uses challenge-response over USB through the OTP application.
+
+For PIV with Ed25519 on macOS, check that your versions of OpenSSH and the PKCS#11 provider work together with your device. Run the guide’s end-to-end signing tests before relying on the setup.
+
+## Security Considerations
+
+- **Back up your keys before resetting a YubiKey or importing a private key.** If you import an existing key, protect the original and every backup copy.
+- Protect the local handle for a resident FIDO2 SSH credential with a passphrase.
+
+## Contributing
+
+Contributions, corrections, and additional practical guides based on real-world experience are welcome.
 
 ## License
 
-MIT — see [LICENSE](LICENSE). Contributions and fixes are welcome.
+MIT — see [LICENSE](LICENSE).
