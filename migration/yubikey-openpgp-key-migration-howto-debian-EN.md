@@ -255,8 +255,8 @@ save
 ## 10. Enable the Touch Policy
 
 ```bash
-ykman openpgp keys set-touch SIG on
-ykman openpgp keys set-touch ENC on
+ykman openpgp keys set-touch SIG fixed
+ykman openpgp keys set-touch ENC fixed
 ```
 
 Verify:
@@ -268,7 +268,7 @@ gpg --card-status
 Expected output:
 
 ```text
-UIF setting ......: Sign=on Decrypt=on Auth=off
+UIF setting ......: Sign=permanent Decrypt=permanent Auth=off
 ```
 
 ## 11. Check the Card Status
@@ -286,7 +286,7 @@ Serial number ....: 12345678
 Key attributes ...: rsa4096 rsa4096 rsa4096
 PIN retry counter : 3 0 3
 KDF setting ......: on
-UIF setting ......: Sign=on Decrypt=on Auth=off
+UIF setting ......: Sign=permanent Decrypt=permanent Auth=off
 
 Signature key ....: ...
 Encryption key....: ...
@@ -394,7 +394,7 @@ Expected output:
 ```text
 PIN retry counter : 3 0 3
 KDF setting ......: on
-UIF setting ......: Sign=on Decrypt=on Auth=off
+UIF setting ......: Sign=permanent Decrypt=permanent Auth=off
 ```
 
 Test signing and decryption again using the final User PIN.
@@ -444,6 +444,6 @@ reset
 [ ] Admin PIN changed to the final value
 [ ] PIN retry counter = 3 0 3
 [ ] KDF = on
-[ ] UIF = Sign=on Decrypt=on Auth=off
+[ ] UIF = Sign=permanent Decrypt=permanent Auth=off
 [ ] Temporary GNUPGHOME deleted
 ```

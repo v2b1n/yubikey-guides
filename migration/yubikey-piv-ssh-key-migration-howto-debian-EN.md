@@ -33,6 +33,8 @@ Using RSA4096 with PIV requires a YubiKey that supports RSA4096, for example, on
 
 ## 2. Check the Original SSH Key
 
+Before starting the migration, make sure you have a secure, preferably encrypted offline backup of the original SSH private key. After successfully verifying SSH authentication through the YubiKey, remove the original private key from the working machine if it is no longer needed.
+
 Assume the original key is:
 
 ```text
@@ -172,23 +174,13 @@ The warning `Using default PUK!` should disappear.
 
 ## 7. MANDATORY: Change the PIV Management Key
 
-A convenient option is to generate a random Management Key and store it on the YubiKey itself, protected by the PIV PIN:
+Generate a random AES-192 Management Key and store it securely, separately from the YubiKey:
 
 ```bash
-ykman piv access change-management-key --generate --protect
+ykman piv access change-management-key --algorithm AES192 --generate
 ```
 
-After that:
-
-```bash
-ykman piv info
-```
-
-It should display:
-
-```text
-Management key is stored on the YubiKey, protected by PIN.
-```
+Record the generated Management Key immediately in secure storage. Do not use `--protect`: keeping the Management Key separate from the user's PIN preserves the distinction between PIV administration and normal key use. This is especially useful in corporate environments, where IT support provisions the device and retains the Management Key in an approved secrets vault, while the developer changes the temporary PIN to their own PIN before use. The same separation can also be useful for personal devices.
 
 Changing the Management Key **does not erase** any PIV keys/certificates already stored on the device.
 
